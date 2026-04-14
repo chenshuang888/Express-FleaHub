@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布商品</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: 75px;
+            background: linear-gradient(135deg, #1e5799 0%, #207cca 100%);
+            padding: 0 5%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            margin-right: 40px;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            background-color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 10px;
+            color: #1e5799;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-img img {
+            width: 100%;
+            /* 图片宽度填满容器 */
+            height: 100%;
+            /* 图片高度填满容器 */
+            object-fit: cover;
+            /* 保持比例并覆盖整个容器 */
+            border-radius: 50%;
+            /* 确保图片也是圆形 */
+        }
+
+        .logo-text {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .nav {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-item {
+            margin: 0 20px;
+            padding: 10px 15px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-item:hover::after {
+            width: 80%;
+        }
+
+        .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.25);
+            font-weight: bold;
+        }
+
+        .nav-item.active::after {
+            width: 80%;
+        }
+
+        .user {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            color: white;
+            margin-right: 15px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .user-pic {
+            width: 45px;
+            height: 45px;
+            background-color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e5799;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-pic img {
+            width: 100%;
+            /* 图片宽度填满容器 */
+            height: 100%;
+            /* 图片高度填满容器 */
+            object-fit: cover;
+            /* 保持比例并覆盖整个容器 */
+            border-radius: 50%;
+            /* 确保图片也是圆形 */
+        }
+
+        .user-pic:hover {
+            transform: scale(1.1);
+        }
+
+        .publish-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+        }
+
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #4dabf7;
+            box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.15);
+        }
+
+        .form-textarea {
+            height: 120px;
+            resize: vertical;
+            margin-bottom: 24px;
+        }
+
+        /* 上传图片区域样式 */
+        .upload-box {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 24px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-box:hover {
+            border-color: #4dabf7;
+            background: #f1f3f5;
+        }
+
+        .upload-text {
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* 图片预览区域 */
+        .image-preview {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .preview-item {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #4dabf7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #339af0;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .hint {
+            color: #6c757d;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .success {
+            color: #27ae60;
+            font-size: 13px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .result-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        .result-message.success-msg {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-message.error-msg {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .char-count.warning {
+            color: #e74c3c;
+        }
+
+        /* 响应式设计 - 平板端 */
+        @media (max-width: 1024px) {
+            .header-container {
+                padding: 0 3%;
+            }
+
+            .logo {
+                margin-right: 20px;
+            }
+
+            .logo-img {
+                width: 40px;
+                height: 40px;
+            }
+
+            .logo-text {
+                font-size: 16px;
+            }
+
+            .nav-item {
+                margin: 0 10px;
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+
+            .publish-container {
+                max-width: 700px;
+            }
+        }
+
+        /* 响应式设计 - 移动端 */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-wrap: wrap;
+                height: auto;
+                padding: 10px 3%;
+            }
+
+            .logo {
+                margin-right: auto;
+            }
+
+            .logo-img {
+                width: 35px;
+                height: 35px;
+                margin-right: 8px;
+            }
+
+            .logo-text {
+                font-size: 15px;
+            }
+
+            .nav {
+                order: 3;
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .nav ul {
+                justify-content: space-around;
+                width: 100%;
+            }
+
+            .nav-item {
+                margin: 0 5px;
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .user-pic {
+                width: 35px;
+                height: 35px;
+            }
+
+            .publish-container {
+                max-width: 100%;
+                padding: 20px 15px;
+                margin: 10px;
+            }
+
+            .form-title {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .form-col {
+                margin-bottom: 20px;
+            }
+
+            .form-label {
+                font-size: 13px;
+            }
+
+            .form-input,
+            .form-textarea,
+            .form-select {
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            .form-textarea {
+                height: 100px;
+                margin-bottom: 20px;
+            }
+
+            .upload-box {
+                padding: 20px;
+            }
+
+            .upload-text {
+                font-size: 14px;
+            }
+
+            .upload-hint {
+                font-size: 12px;
+            }
+
+            .image-preview {
+                gap: 8px;
+            }
+
+            .preview-item {
+                width: 70px;
+                height: 70px;
+            }
+
+            .submit-btn {
+                padding: 12px;
+                font-size: 15px;
+            }
+
+            .hint,
+            .error,
+            .success {
+                font-size: 12px;
+            }
+
+            .char-count {
+                font-size: 11px;
+            }
+
+            .result-message {
+                padding: 12px;
+                font-size: 13px;
+            }
+        }
+
+        /* 响应式设计 - 小屏移动端 */
+        @media (max-width: 480px) {
+            .logo-img {
+                width: 30px;
+                height: 30px;
+            }
+
+            .logo-text {
+                font-size: 13px;
+            }
+
+            .nav-item {
+                font-size: 12px;
+                padding: 6px 8px;
+                margin: 0 3px;
+            }
+
+            .user-pic {
+                width: 30px;
+                height: 30px;
+            }
+
+            .publish-container {
+                padding: 15px 10px;
+                margin: 5px;
+            }
+
+            .form-title {
+                font-size: 18px;
+            }
+
+            .form-input,
+            .form-textarea,
+            .form-select {
+                padding: 8px;
+                font-size: 13px;
+            }
+
+            .upload-box {
+                padding: 15px;
+            }
+
+            .preview-item {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <!-- 头部框架 -->
+        <header class="header">
+            <div class="header-container">
+                <div class="logo">
+                    <div class="logo-img"><img
+                            src="assets/avatar-placeholder.svg"
+                            alt=""></div>
+                    <div class="logo-text">龙王山电子厂</div>
+                </div>
+
+                <div class="nav">
+                    <ul>
+                        <li class="nav-item" @click=goToPage('homepage.html')>首页</li>
+                        <li class="nav-item active" @click=goToPage('goodsubmit.html')>发布商品</li>
+                        <li class="nav-item" @click=goToPage('person.html')>个人中心</li>
+                    </ul>
+                </div>
+
+
+
+                <div class="user">
+                    <div class="user-info">{{username}}</div>
+                    <div class="user-pic" @click=goToPage('reviseperson.html')><img :src="avatar" alt="头像"></div>
+                </div>
+            </div>
+        </header>
+        <div class="publish-container">
+            <h1 class="form-title">发布商品</h1>
+
+            <form @submit.prevent="handleSubmit">
+                <div>
+                    <label class="form-label required">商品标题</label>
+                    <input type="text" class="form-input" placeholder="请输入商品标题（5-100字）" v-model="form.title"
+                        @input="validateTitle" maxlength="100" required>
+                    <div class="hint" v-if="!titleError && !form.title">请输入简洁的商品标题</div>
+                    <div class="error" v-if="titleError">{{ titleError }}</div>
+                    <div class="char-count" :class="{ warning: form.title.length > 90 }">
+                        {{ form.title.length }}/100
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label class="form-label required">商品描述</label>
+                    <textarea class="form-textarea" placeholder="请详细描述商品信息、使用情况等..." v-model="form.describe"
+                        @input="validateDescribe" maxlength="500" required></textarea>
+                    <div class="hint" v-if="!describeError && !form.describe">详细的描述能帮助他人更好地了解商品</div>
+                    <div class="error" v-if="describeError">{{ describeError }}</div>
+                    <div class="char-count" :class="{ warning: form.describe.length > 450 }">
+                        {{ form.describe.length }}/500
+                    </div>
+                </div>
+
+                <!-- 上传图片区域 -->
+                <div class="upload-box" @click="triggerFileInput">
+                    <div class="upload-text">点击上传商品图片</div>
+                    <div class="upload-hint">支持 JPG、PNG 格式，最多5张，每张不超过5MB</div>
+                    <input type="file" ref="fileInput" class="file-input" multiple accept="image/*"
+                        @change="handleFileUpload">
+                </div>
+
+                <!-- 图片预览 -->
+                <div class="image-preview" v-if="form.images.length > 0">
+                    <div class="preview-item" v-for="(image, index) in form.images" :key="index">
+                        <img :src="image.url" :alt="`预览图${index + 1}`">
+                        <button type="button" class="remove-btn" @click="removeImage(index)">×</button>
+                    </div>
+                </div>
+                <div class="hint" v-if="form.images.length === 0">建议上传清晰的商品图片</div>
+                <div class="success" v-if="form.images.length > 0">✓ 已上传 {{ form.images.length }} 张图片</div>
+                <div class="error" v-if="imageError">{{ imageError }}</div>
+
+                <div class="form-row">
+                    <div class="form-col">
+                        <label class="form-label required">商品分类</label>
+                        <select class="form-select" v-model="form.category" required>
+                            <option value="">请选择分类</option>
+                            <option value="收元件">收元件</option>
+                            <option value="卖元件">卖元件</option>
+                        </select>
+                    </div>
+
+                    <div class="form-col">
+                        <label class="form-label required">商品状态</label>
+                        <select class="form-select" v-model="form.status" required>
+                            <option value="">请选择商品状态</option>
+                            <option value="全新">全新</option>
+                            <option value="几乎全新">几乎全新</option>
+                            <option value="使用良好">使用良好</option>
+                            <option value="有使用痕迹">有使用痕迹</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" :disabled="isSubmitting || !canSubmit">
+                    {{ isSubmitting ? '发布中...' : '发布商品' }}
+                </button>
+
+                <div class="result-message" v-if="resultMessage" :class="resultType">
+                    {{ resultMessage }}
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+<script>
+    const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            const fileInput = ref(null);
+            const isSubmitting = ref(false);
+
+            const username = ref('')
+            const avatar = ref('')
+            const phone = ref('')
+
+            // 验证状态
+            const titleError = ref('');
+            const describeError = ref('');
+            const imageError = ref('');
+            const resultMessage = ref('');
+            const resultType = ref('');
+
+            // 表单数据
+            const form = reactive({
+                title: '',
+                describe: '',
+                category: '',
+                status: '',
+                images: []
+            });
+
+            // 验证标题
+            const validateTitle = () => {
+                const title = form.title.trim();
+                if (title.length < 5) {
+                    titleError.value = '标题至少需要5个字符';
+                } else if (title.length > 100) {
+                    titleError.value = '标题不能超过100个字符';
+                } else {
+                    titleError.value = '';
+                }
+            };
+
+            // 验证描述
+            const validateDescribe = () => {
+                const describe = form.describe.trim();
+                if (describe.length < 10) {
+                    describeError.value = '描述至少需要10个字符';
+                } else if (describe.length > 500) {
+                    describeError.value = '描述不能超过500个字符';
+                } else {
+                    describeError.value = '';
+                }
+            };
+
+            // 计算是否可以提交
+            const canSubmit = computed(() => {
+                return form.title.trim().length >= 5 &&
+                    form.describe.trim().length >= 10 &&
+                    form.category !== '' &&
+                    form.status !== '' &&
+                    !titleError.value &&
+                    !describeError.value;
+            });
+
+            // 触发文件选择
+            const triggerFileInput = () => {
+                // 触发原本的上传部分的点击
+                fileInput.value.click();
+            };
+
+            // 处理文件上传
+            const handleFileUpload = (event) => {
+                const files = event.target.files;
+                if (!files.length) return;
+
+                imageError.value = '';
+
+                // 检查图片数量限制
+                if (form.images.length + files.length > 5) {
+                    imageError.value = '最多只能上传5张图片';
+                    resultMessage.value = '❌ 最多只能上传5张图片';
+                    resultType.value = 'error-msg';
+                    setTimeout(() => resultMessage.value = '', 3000);
+                    return;
+                }
+
+                // 处理每个文件
+                Array.from(files).forEach(file => {
+                    // 检查文件类型
+                    if (!file.type.startsWith('image/')) {
+                        imageError.value = '请上传图片文件（JPG、PNG格式）';
+                        return;
+                    }
+
+                    // 检查文件大小（5MB）
+                    if (file.size > 5 * 1024 * 1024) {
+                        imageError.value = `图片 ${file.name} 超过5MB，请压缩后上传`;
+                        return;
+                    }
+
+                    // 创建预览URL
+                    const url = URL.createObjectURL(file);
+                    form.images.push({
+                        file: file,
+                        url: url
+                    });
+                });
+
+                // 清空input，允许重复选择
+                event.target.value = '';
+            };
+
+            // 移除图片
+            const removeImage = (index) => {
+                // 释放URL对象
+                URL.revokeObjectURL(form.images[index].url);
+                form.images.splice(index, 1);
+            };
+
+            const handleSubmit = async () => {
+                // 验证所有字段
+                validateTitle();
+                validateDescribe();
+
+                if (titleError.value || describeError.value) {
+                    resultMessage.value = '❌ 请检查表单中的错误信息';
+                    resultType.value = 'error-msg';
+                    setTimeout(() => resultMessage.value = '', 3000);
+                    return;
+                }
+
+                if (!form.title.trim() || !form.describe.trim() || !form.category || !form.status) {
+                    resultMessage.value = '❌ 请填写所有必填字段';
+                    resultType.value = 'error-msg';
+                    setTimeout(() => resultMessage.value = '', 3000);
+                    return;
+                }
+
+                if (form.images.length === 0) {
+                    resultMessage.value = '❌ 请至少上传一张商品图片';
+                    resultType.value = 'error-msg';
+                    setTimeout(() => resultMessage.value = '', 3000);
+                    return;
+                }
+
+                isSubmitting.value = true;
+                resultMessage.value = '⏳ 正在发布商品，请稍候...';
+                resultType.value = '';
+
+                try {
+                    // 使用 FormData
+                    const formData = new FormData();
+
+                    // 添加文本字段
+                    formData.append('title', form.title.trim());
+                    formData.append('describe', form.describe.trim());
+                    formData.append('category', form.category);
+                    formData.append('status', form.status);
+
+                    // 添加图片文件
+                    form.images.forEach((img) => {
+                        formData.append('images', img.file);
+                    });
+
+                    const token = localStorage.getItem('token');
+                    const response = await API.fetch('/goodsubmit', {
+                        method: 'POST',
+                        headers: {
+                            'authorization': `Bearer ${token}`
+                        },
+                        body: formData
+                    });
+
+                    // 检查 HTTP 状态码
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: 服务器响应异常`);
+                    }
+
+                    const data = await response.json();
+                    console.log('发布响应:', data);
+
+                    if (data.success) {
+                        resultMessage.value = '✅ 商品发布成功！正在跳转...';
+                        resultType.value = 'success-msg';
+
+                        // 重置表单
+                        setTimeout(() => {
+                            resetForm();
+                            resultMessage.value = '';
+                            // 跳转到首页
+                            window.location.href = 'homepage.html';
+                        }, 1500);
+                    } else {
+                        resultMessage.value = `❌ 发布失败: ${data.message || '未知错误'}`;
+                        resultType.value = 'error-msg';
+                        setTimeout(() => resultMessage.value = '', 5000);
+                    }
+                } catch (error) {
+                    console.error('发布错误:', error);
+
+                    if (error.message.includes('Failed to fetch')) {
+                        resultMessage.value = '❌ 网络连接失败，请检查网络后重试';
+                    } else {
+                        resultMessage.value = `❌ 请求失败: ${error.message}`;
+                    }
+                    resultType.value = 'error-msg';
+                    setTimeout(() => resultMessage.value = '', 5000);
+                } finally {
+                    isSubmitting.value = false;
+                }
+            };
+
+            const getmymassage = async () => {
+                try {
+                    const token = localStorage.getItem('token')
+
+                    const response = await API.fetch('/getmymassage', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    })
+
+                    const data = await response.json()
+
+                    if (data.success) {
+                        console.log('用户信息加载成功:', data.user)
+                        username.value = data.user.username
+                        avatar.value = data.user.avatar
+                        phone.value = data.user.phone
+                        if (!phone.value) {
+                            alert('请完善个人信息')
+                            location.href = 'reviseperson.html'
+                        }
+                    } else {
+                        console.error('获取用户信息失败:', data.message)
+                    }
+                } catch (error) {
+                    console.error('请求失败:', error)
+                }
+            }
+
+            onMounted(() => {
+                getmymassage()
+
+
+            })
+            // 重置表单
+            const resetForm = () => {
+                form.title = '';
+                form.describe = '';
+                form.category = '';
+                form.status = '';
+                // 释放所有图片URL
+                form.images.forEach(img => URL.revokeObjectURL(img.url));
+                form.images = [];
+            };
+
+            const goToPage = (router) => {
+                window.location.href = router
+            }
+
+            return {
+                form,
+                fileInput,
+                isSubmitting,
+                username,
+                avatar,
+                titleError,
+                describeError,
+                imageError,
+                resultMessage,
+                resultType,
+                canSubmit,
+                validateTitle,
+                validateDescribe,
+                triggerFileInput,
+                handleFileUpload,
+                removeImage,
+                handleSubmit,
+                goToPage
+            };
+        }
+    }).mount('#app');
+</script>
+
+</html>

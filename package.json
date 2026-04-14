@@ -1,0 +1,43 @@
+{
+  "name": "campus-market",
+  "version": "1.0.0",
+  "description": "龙王山电子厂 - 校园二手交易平台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "prod": "NODE_ENV=production node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "check-env": "node -e \"require('dotenv').config(); const required = ['JWT_SECRET', 'DB_HOST', 'DB_PASSWORD', 'COS_SECRET_ID', 'EMAIL_USER']; const missing = required.filter(v => !process.env[v]); if (missing.length) { console.error('缺少环境变量:', missing.join(', ')); process.exit(1); } else { console.log('✅ 环境变量检查通过'); }\""
+  },
+  "keywords": [
+    "campus",
+    "market",
+    "trading",
+    "express",
+    "mysql"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "cos-nodejs-sdk-v5": "^2.15.4",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "mysql2": "^3.15.2",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^7.0.10",
+    "redis": "^5.9.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  }
+}
